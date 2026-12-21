@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CatchThePhish // fsociety_training</title>
+  <title>CatchThePhish // fsociety_lab</title>
   <style>
     :root {
-      --bg-main: #0a0b0d;
-      --bg-card: #121418;
-      --bg-terminal: #070809;
-      --border-color: #262a33;
+      --bg-main: #0c0d10;
+      --bg-card: #13151a;
+      --bg-inset: #090a0d;
+      --border: #232730;
       --accent-red: #e50914;
-      --accent-green: #00ff41;
-      --accent-amber: #ffb000;
-      --text-main: #e4e6eb;
-      --text-muted: #8b949e;
+      --accent-green: #00e639;
+      --text-main: #e6e8ec;
+      --text-muted: #88909c;
       --font-head: 'Impact', 'Arial Narrow', 'Franklin Gothic Demi Cond', sans-serif;
       --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
     }
@@ -29,29 +28,29 @@
       background-color: var(--bg-main);
       color: var(--text-main);
       font-family: var(--font-mono);
-      line-height: 1.6;
+      line-height: 1.65;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
-      background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);
-      background-size: 100% 4px;
     }
 
     header {
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border-color);
-      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
     }
 
     .logo {
       font-family: var(--font-head);
-      font-size: 1.75rem;
+      font-size: 1.6rem;
       letter-spacing: 2px;
       text-transform: uppercase;
       color: var(--accent-red);
@@ -61,106 +60,93 @@
     }
 
     .logo span {
-      color: var(--text-main);
-      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-size: 0.82rem;
       font-family: var(--font-mono);
-      background: #1c2028;
-      padding: 3px 8px;
-      border-radius: 4px;
       text-transform: none;
       letter-spacing: 0;
     }
 
-    .stats-bar {
-      display: flex;
-      gap: 12px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .stat-badge {
-      background: var(--bg-terminal);
-      border: 1px solid var(--border-color);
-      padding: 6px 12px;
-      border-radius: 4px;
+    .header-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 16px;
+      font-size: 0.85rem;
     }
 
-    .stat-xp { color: var(--accent-green); }
-    .stat-hp { color: var(--accent-red); }
-    .stat-streak { color: var(--accent-amber); }
+    .stat-xp {
+      color: var(--accent-green);
+      font-weight: 700;
+    }
 
-    .btn-log {
-      background: #181b21;
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
+    .stat-hp {
+      color: var(--accent-red);
+      font-weight: 700;
+    }
+
+    .btn-text {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
       font-family: var(--font-mono);
-      font-size: 0.82rem;
-      padding: 6px 12px;
+      font-size: 0.8rem;
+      padding: 5px 10px;
       border-radius: 4px;
       cursor: pointer;
-      transition: border-color 0.2s, color 0.2s;
+      transition: color 0.2s, border-color 0.2s;
     }
 
-    .btn-log:hover {
-      border-color: var(--accent-green);
-      color: var(--accent-green);
+    .btn-text:hover {
+      color: var(--text-main);
+      border-color: var(--text-muted);
     }
 
     main {
-      max-width: 820px;
+      max-width: 760px;
       width: 100%;
-      margin: 28px auto;
+      margin: 32px auto;
       padding: 0 20px;
       flex: 1;
     }
 
-    .hero-panel {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-left: 4px solid var(--accent-red);
-      padding: 22px 24px;
-      margin-bottom: 24px;
-      border-radius: 4px;
+    .status-header {
+      margin-bottom: 28px;
     }
 
-    h1, h2 {
-      font-family: var(--font-head);
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
+    .status-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     h1 {
-      font-size: 2rem;
-      margin-bottom: 6px;
+      font-family: var(--font-head);
+      font-size: 1.9rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
       color: #fff;
     }
 
-    .subtitle {
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      margin-bottom: 16px;
+    .rank-badge {
+      font-size: 0.82rem;
+      color: var(--accent-green);
     }
 
     .progress-meta {
       display: flex;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: var(--accent-green);
+      font-size: 0.8rem;
+      color: var(--text-muted);
       margin-bottom: 8px;
     }
 
     .progress-track {
       width: 100%;
-      height: 8px;
-      background: var(--bg-terminal);
-      border: 1px solid var(--border-color);
+      height: 4px;
+      background: var(--border);
       border-radius: 2px;
       overflow: hidden;
     }
@@ -169,69 +155,42 @@
       height: 100%;
       width: 0%;
       background: var(--accent-green);
-      transition: width 0.4s ease;
+      transition: width 0.35s ease;
     }
 
-    .terminal-card {
+    .card {
       background: var(--bg-card);
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--border);
       border-radius: 6px;
-      overflow: hidden;
-      margin-bottom: 24px;
+      padding: 28px;
     }
 
-    .terminal-header {
-      background: #181b21;
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .dots {
-      display: flex;
-      gap: 6px;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #3a3f4b;
-    }
-    .dot.red { background: var(--accent-red); }
-
-    .terminal-body {
-      padding: 24px;
-    }
-
-    .task-tag {
-      display: inline-block;
+    .stage-label {
+      font-size: 0.78rem;
       color: var(--accent-red);
-      border: 1px solid var(--accent-red);
-      font-size: 0.75rem;
-      padding: 2px 8px;
-      margin-bottom: 12px;
       text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .stage-label.exam-mode {
+      color: var(--accent-green);
     }
 
     .question-text {
-      font-size: 1.02rem;
-      margin-bottom: 16px;
+      font-size: 1.05rem;
       color: #fff;
+      margin-bottom: 20px;
     }
 
     .code-sample {
-      background: var(--bg-terminal);
-      border: 1px solid var(--border-color);
-      padding: 14px;
-      border-radius: 4px;
+      background: var(--bg-inset);
+      border-left: 3px solid var(--accent-green);
+      padding: 14px 16px;
       color: var(--accent-green);
       font-size: 0.88rem;
-      margin-bottom: 20px;
+      margin-bottom: 24px;
       word-break: break-all;
       white-space: pre-wrap;
     }
@@ -239,46 +198,46 @@
     .options-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 24px;
+      gap: 12px;
+      margin-bottom: 28px;
     }
 
     .option-btn {
-      background: var(--bg-terminal);
-      border: 1px solid var(--border-color);
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
       color: var(--text-main);
       font-family: var(--font-mono);
-      font-size: 0.88rem;
-      padding: 14px 16px;
+      font-size: 0.9rem;
+      padding: 15px 18px;
       text-align: left;
       cursor: pointer;
       border-radius: 4px;
-      transition: all 0.2s;
+      transition: border-color 0.2s, background 0.2s;
     }
 
     .option-btn:hover:not(:disabled) {
-      border-color: var(--accent-green);
-      background: #101613;
+      border-color: var(--text-muted);
+      background: #101217;
     }
 
     .option-btn.selected {
-      border-color: var(--accent-amber);
-      background: rgba(255, 176, 0, 0.08);
+      border-color: #fff;
+      background: #161920;
     }
 
     .option-btn.correct {
       border-color: var(--accent-green);
-      background: rgba(0, 255, 65, 0.12);
+      background: rgba(0, 230, 57, 0.08);
       color: var(--accent-green);
     }
 
     .option-btn.wrong {
       border-color: var(--accent-red);
-      background: rgba(229, 9, 20, 0.12);
+      background: rgba(229, 9, 20, 0.08);
       color: var(--accent-red);
     }
 
-    .actions {
+    .card-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -291,17 +250,17 @@
       color: #fff;
       border: none;
       font-family: var(--font-head);
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       letter-spacing: 1.5px;
       text-transform: uppercase;
-      padding: 10px 26px;
+      padding: 11px 28px;
       border-radius: 4px;
       cursor: pointer;
       transition: opacity 0.2s;
     }
 
     .btn-primary:disabled {
-      opacity: 0.4;
+      opacity: 0.35;
       cursor: not-allowed;
     }
 
@@ -309,124 +268,105 @@
       opacity: 0.9;
     }
 
-    .btn-ghost {
-      background: transparent;
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      padding: 8px 14px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-
-    .btn-ghost:hover {
-      color: #fff;
-      border-color: #fff;
-    }
-
-    .result-box {
+    .center-screen {
       text-align: center;
-      padding: 16px 0;
+      padding: 12px 0;
     }
 
-    .result-box h2 {
+    .center-screen h2 {
       font-size: 1.85rem;
-      color: var(--accent-green);
-      margin-bottom: 10px;
+      color: #fff;
+      margin-bottom: 12px;
     }
 
-    .result-metrics {
+    .center-screen p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      max-width: 540px;
+      margin: 0 auto 24px auto;
+    }
+
+    .metrics-row {
       display: flex;
       justify-content: center;
-      gap: 20px;
-      margin: 24px 0;
+      gap: 24px;
+      margin-bottom: 28px;
       flex-wrap: wrap;
     }
 
-    .metric-card {
-      background: var(--bg-terminal);
-      border: 1px solid var(--border-color);
+    .metric {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
       padding: 16px 24px;
       border-radius: 4px;
       min-width: 150px;
     }
 
     .metric-label {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       margin-bottom: 4px;
     }
 
     .metric-val {
       font-family: var(--font-head);
-      font-size: 1.7rem;
+      font-size: 1.65rem;
       color: var(--accent-green);
     }
 
-    /* Лог истории ответов */
-    .history-panel {
+    .history-drawer {
       display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 24px;
     }
 
-    .history-panel.open {
+    .history-drawer.open {
       display: block;
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
     }
 
     .history-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-height: 320px;
+      gap: 8px;
+      max-height: 260px;
       overflow-y: auto;
     }
 
-    .history-item {
-      background: var(--bg-terminal);
-      border: 1px solid var(--border-color);
-      border-left: 3px solid var(--accent-green);
-      padding: 12px 14px;
-      border-radius: 4px;
-      font-size: 0.82rem;
-    }
-
-    .history-item.fail {
-      border-left-color: var(--accent-red);
-    }
-
-    .history-top {
+    .history-row {
       display: flex;
       justify-content: space-between;
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      margin-bottom: 4px;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-inset);
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 0.8rem;
     }
 
-    .history-status.ok {
-      color: var(--accent-green);
-    }
+    .tag-ok { color: var(--accent-green); }
+    .tag-fail { color: var(--accent-red); }
 
-    .history-status.fail {
-      color: var(--accent-red);
-    }
-
-    .history-empty {
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      text-align: center;
-      padding: 16px 0;
-    }
-
-    /* Всплывающий персонаж в стиле Эллиота Алдерсона */
     .elliot-popup {
       position: fixed;
       bottom: 24px;
       right: 24px;
-      width: 375px;
+      width: 360px;
       max-width: calc(100vw - 32px);
-      background: #0d0f12;
+      background: #101216;
       border: 1px solid var(--accent-green);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.92);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
       border-radius: 6px;
       padding: 16px;
       display: flex;
@@ -435,7 +375,7 @@
       z-index: 1000;
       transform: translateX(120%);
       opacity: 0;
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
     }
 
     .elliot-popup.visible {
@@ -448,38 +388,34 @@
     }
 
     .elliot-avatar {
-      width: 64px;
-      height: 64px;
+      width: 56px;
+      height: 56px;
       flex-shrink: 0;
-      background: #14171d;
-      border: 1px solid var(--border-color);
       border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       overflow: hidden;
+      border: 1px solid var(--border);
     }
 
-    .elliot-content {
+    .elliot-body {
       flex: 1;
     }
 
-    .elliot-header {
+    .elliot-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
-    .elliot-name {
+    .elliot-title {
       font-family: var(--font-head);
-      font-size: 1rem;
+      font-size: 0.95rem;
       letter-spacing: 1px;
       color: var(--accent-green);
       text-transform: uppercase;
     }
 
-    .elliot-popup.error-mode .elliot-name {
+    .elliot-popup.error-mode .elliot-title {
       color: var(--accent-red);
     }
 
@@ -488,13 +424,8 @@
       border: none;
       color: var(--text-muted);
       cursor: pointer;
-      font-family: var(--font-mono);
       font-size: 1rem;
       line-height: 1;
-    }
-
-    .elliot-close:hover {
-      color: #fff;
     }
 
     .elliot-text {
@@ -504,12 +435,15 @@
     }
 
     footer {
-      border-top: 1px solid var(--border-color);
-      padding: 18px 24px;
+      padding: 24px;
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
-      margin-top: 40px;
+      margin-top: auto;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 22px 18px; }
     }
   </style>
 </head>
@@ -517,66 +451,49 @@
 
   <header>
     <div class="logo">
-      CatchThePhish <span>// fsociety_lab</span>
+      CatchThePhish <span>// fsociety</span>
     </div>
-    <div class="stats-bar">
-      <button class="btn-log" id="toggle-history-btn">[~] Лог операций (<span id="history-count">0</span>)</button>
-      <div class="stat-badge stat-streak" title="Серия дней">&#128293; <span id="streak-val">1</span></div>
-      <div class="stat-badge stat-xp" title="Очки опыта">&#9889; <span id="xp-val">0</span> XP</div>
-      <div class="stat-badge stat-hp" title="Уровень защиты">&#10084; <span id="hp-val">5</span></div>
+    <div class="header-controls">
+      <span class="stat-xp" title="Опыт">&#9889; <span id="xp-val">0</span> XP</span>
+      <span class="stat-hp" title="Защита">&#10084; <span id="hp-val">5</span></span>
+      <button type="button" class="btn-text" id="toggle-history-btn">Лог (<span id="history-count">0</span>)</button>
     </div>
   </header>
 
   <main>
-    <section class="hero-panel">
-      <h1>Путь киберзащитника</h1>
-      <p class="subtitle">Проходи микроуроки, распознавай уловки мошенников и зарабатывай опыт</p>
+    <section class="status-header">
+      <div class="status-top">
+        <h1>Путь киберзащитника</h1>
+        <span class="rank-badge" id="rank-val">Звание: Новичок в сети</span>
+      </div>
       <div class="progress-meta">
-        <span>Звание: <strong id="rank-val">Новичок в сети</strong></span>
-        <span>Пройдено модулей: <strong id="modules-val">0 из 6</strong></span>
+        <span id="stage-summary">Обучение: 0 из 10 модулей</span>
+        <span id="percent-val">0%</span>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="progress-bar"></div>
       </div>
     </section>
 
-    <!-- Журнал истории (сохраняется в localStorage) -->
-    <section class="terminal-card history-panel" id="history-panel">
-      <div class="terminal-header">
-        <div class="dots">
-          <div class="dot red"></div>
-          <div class="dot"></div>
-          <div class="dot"></div>
-        </div>
-        <div>var/log/audit_history.log</div>
+    <section class="history-drawer" id="history-drawer">
+      <div class="history-head">
+        <span>var/log/audit_history.log</span>
+        <button type="button" class="btn-text" id="clear-history-btn">Очистить</button>
       </div>
-      <div class="terminal-body">
-        <div class="actions" style="margin-bottom: 14px;">
-          <span class="task-tag" style="margin-bottom: 0;">Журнал активности</span>
-          <button class="btn-ghost" id="clear-history-btn">Очистить лог</button>
-        </div>
-        <div class="history-list" id="history-list"></div>
-      </div>
+      <div class="history-list" id="history-list"></div>
     </section>
 
-    <section class="terminal-card">
-      <div class="terminal-header">
-        <div class="dots">
-          <div class="dot red"></div>
-          <div class="dot"></div>
-          <div class="dot"></div>
-        </div>
-        <div id="module-indicator">root@elliot:~/lesson_01</div>
+    <section class="card" id="app-card">
+      <div style="color: var(--text-muted); font-size: 0.9rem;">
+        Загрузка терминала... Если экран не обновился, откройте файл через браузер Chrome/Safari или по ссылке GitHub Pages (встроенный предпросмотр файлов на Android может блокировать JavaScript).
       </div>
-      <div class="terminal-body" id="lesson-body"></div>
     </section>
   </main>
 
-  <!-- Выезжающий персонаж в стиле Эллиота Алдерсона -->
   <aside class="elliot-popup" id="elliot-widget" aria-live="polite">
     <div class="elliot-avatar">
-      <svg viewBox="0 0 64 64" width="64" height="64" xmlns="http://www.w3.org/2000/svg">
-        <rect width="64" height="64" fill="#101216"/>
+      <svg viewBox="0 0 64 64" width="56" height="56" xmlns="http://www.w3.org/2000/svg">
+        <rect width="64" height="64" fill="#0e1014"/>
         <path d="M12 64 C12 36, 16 14, 32 14 C48 14, 52 36, 52 64 Z" fill="#1b1e24" stroke="#2f3542" stroke-width="1.5"/>
         <path d="M18 64 C18 40, 21 20, 32 20 C43 20, 46 40, 46 64 Z" fill="#0d0f12"/>
         <path d="M23 32 C23 24, 41 24, 41 32 C41 42, 37 48, 32 48 C27 48, 23 42, 23 32 Z" fill="#d8c3b0"/>
@@ -589,10 +506,10 @@
         <line x1="38" y1="50" x2="38" y2="62" stroke="#3b4252" stroke-width="1.5"/>
       </svg>
     </div>
-    <div class="elliot-content">
-      <div class="elliot-header">
-        <span class="elliot-name" id="elliot-title">// Эллиот: Анализ</span>
-        <button class="elliot-close" id="close-elliot" title="Закрыть">&#10005;</button>
+    <div class="elliot-body">
+      <div class="elliot-top">
+        <span class="elliot-title" id="elliot-title">// Эллиот</span>
+        <button type="button" class="elliot-close" id="close-elliot" title="Закрыть">&#10005;</button>
       </div>
       <p class="elliot-text" id="elliot-message"></p>
     </div>
@@ -603,350 +520,564 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = "catchthephish_fsociety_v1";
+    (function() {
+      var STORAGE_KEY = "catchthephish_fsociety_v3";
+      var memoryFallback = null;
 
-    const lessons = [
-      {
-        tag: "Модуль 1 // Анализ ссылки",
-        question: "Тебе пришло SMS от имени банка с просьбой срочно подтвердить перевод. Куда на самом деле ведет эта ссылка?",
-        code: "https://sberbank.security-verify-id84.ru/login",
-        options: [
-          "На официальный раздел безопасности банка",
-          "На поддельный сайт мошенников (подмена основного домена)",
-          "На защищенный шлюз платежной системы"
-        ],
-        correct: 1,
-        explanationOk: "Верно. Настоящий домен всегда стоит перед первым одиночным слешем. Здесь основной домен — «security-verify-id84.ru», а слово «sberbank» — лишь поддомен для отвода глаз.",
-        explanationFail: "Ошибка. Посмотри на адрес до первого «/»: основной домен здесь «security-verify-id84.ru». Мошенники просто дописали знакомое название в начало ссылки."
-      },
-      {
-        tag: "Модуль 2 // Социальная инженерия",
-        question: "В мессенджере пишет «руководитель»: «Я на закрытом совещании, срочно оплати этот счет до 15:00, иначе сорвется контракт». В чем главный признак атаки?",
-        code: "FROM: CEO_Urgent <director.corp.mail@gmail.com>",
-        options: [
-          "Искусственная срочность, давление авторитетом и публичный почтовый домен",
-          "Слишком короткий текст сообщения без вложений",
-          "Сообщение отправлено в разгар рабочего дня"
-        ],
-        correct: 0,
-        explanationOk: "В точку. Давление авторитетом и таймер — классика социальной инженерии. Атакующий бьет по эмоциям, чтобы ты не проверил адрес отправителя и не перезвонил.",
-        explanationFail: "Не совсем. Обрати внимание на искусственную панику («срочно», «сорвется контракт») и бесплатный адрес @gmail.com вместо корпоративной почты."
-      },
-      {
-        tag: "Модуль 3 // Подмена символов (Тайпсквоттинг)",
-        question: "При переходе по ссылке из рекламы ты видишь в адресной строке браузера этот адрес. Что с ним не так?",
-        code: "https://g00gle-account-recovery.com/auth",
-        options: [
-          "Используется устаревший протокол шифрования",
-          "Вместо букв «o» в названии бренда подставлены нули «00»",
-          "У официальных сайтов не бывает дефисов в адресе"
-        ],
-        correct: 1,
-        explanationOk: "Чистая работа. Это тайпсквоттинг: визуально «g00gle» легко спутать с оригиналом, если спешить. Всегда вчитывайся в каждый символ домена.",
-        explanationFail: "Посмотри внимательнее на название бренда: там стоят два нуля (00) вместо букв «o». На беглый взгляд мозг достраивает привычное слово."
-      },
-      {
-        tag: "Модуль 4 // Вложения в письмах",
-        question: "На почту пришел архив от неизвестного контрагента с бухгалтерскими документами. Какой файл внутри гарантированно опасен?",
-        code: "Akt_sverki_2026.pdf.exe",
-        options: [
-          "Файл безопасен, так как в названии есть расширение .pdf",
-          "Это исполняемая программа (.exe), замаскированная под документ",
-          "Архивы с датой в названии всегда проверяются почтовым сервером"
-        ],
-        correct: 1,
-        explanationOk: "Именно так. Система определяет тип файла по последнему расширению после точки. «.pdf» здесь — просто часть имени, а запуск «.exe» отдаст контроль над компьютером злоумышленнику.",
-        explanationFail: "Ловушка сработала. Система определяет тип файла по последнему расширению. «.pdf» здесь просто текст в имени, а настоящий формат файла — исполняемый «.exe»."
-      },
-      {
-        tag: "Модуль 5 // Двухфакторная защита (2FA)",
-        question: "Тебе звонит «сотрудник техподдержки» и говорит, что твой аккаунт взламывают. Чтобы отменить вход, он просит продиктовать 6-значный код из SMS. Твои действия?",
-        code: "SMS: Код подтверждения 849201. Никому не сообщайте этот код!",
-        options: [
-          "Продиктовать код, ведь звонит официальная поддержка",
-          "Сразу положить трубку: этот код нужен мошеннику для сброса твоего пароля",
-          "Назвать только первые три цифры для сверки"
-        ],
-        correct: 1,
-        explanationOk: "Правильно. Настоящая поддержка никогда не спрашивает коды из SMS. Этот код — последний барьер, который мешает взломщику зайти в твой профиль.",
-        explanationFail: "Никогда не называй коды из SMS. Звонящий сам запустил восстановление твоего пароля и ждет этот код, чтобы окончательно угнать аккаунт."
-      },
-      {
-        tag: "Модуль 6 // Квишинг и подмена QR-кодов",
-        question: "В кафе на столике наклеен QR-код для оплаты заказа. Поверх заводской наклейки виден второй, криво приклеенный стикер с QR-кодом. Что это значит?",
-        code: "QR_SCAN -> https://pay-menu-terminal.xyz",
-        options: [
-          "Кафе обновило меню и наклеило новый код поверх старого",
-          "Классический квишинг: мошенники переклеили код на свой фишинговый сайт",
-          "Оплата по QR-коду в кафе всегда безопаснее банковской карты"
-        ],
-        correct: 1,
-        explanationOk: "Отлично. Подмена физического QR-кода (квишинг) — частый прием в общественных местах. Введя данные карты на таком сайте, ты отдашь их напрямую злоумышленникам.",
-        explanationFail: "Осторожно: поверх настоящего кода наклеили фальшивку. Ссылка ведет на сомнительный домен «.xyz», где украдут данные твоей банковской карты."
-      }
-    ];
+      var modules = [
+        {
+          tag: "Модуль 01 // Подмена основного домена",
+          question: "Тебе пришло SMS от банка с просьбой подтвердить операцию. Куда на самом деле ведет ссылка?",
+          code: "https://sberbank.security-verify-id84.ru/login",
+          options: [
+            "На официальный раздел безопасности банка",
+            "На поддельный сайт мошенников (основной домен — security-verify-id84.ru)",
+            "На защищенный шлюз платежной системы"
+          ],
+          correct: 1,
+          ok: "Верно. Настоящий домен всегда стоит перед первым одиночным слешем. Слово «sberbank» здесь лишь поддомен для отвода глаз.",
+          fail: "Ошибка. Посмотри на адрес до первого «/»: основной домен — «security-verify-id84.ru». Мошенники дописали знакомое слово в начало."
+        },
+        {
+          tag: "Модуль 02 // Социальная инженерия",
+          question: "В мессенджере пишет «руководитель»: «Я на совещании, срочно оплати счет до 15:00, иначе сорвется контракт». В чем главный признак атаки?",
+          code: "FROM: CEO_Urgent <director.corp.mail@gmail.com>",
+          options: [
+            "Искусственная срочность, давление авторитетом и публичный почтовый домен",
+            "Слишком короткий текст сообщения без вложений",
+            "Сообщение отправлено в рабочее время"
+          ],
+          correct: 0,
+          ok: "В точку. Давление авторитетом и таймер созданы, чтобы отключить критическое мышление и заставить тебя не проверять адрес @gmail.com.",
+          fail: "Неверно. Обрати внимание на искусственную панику («срочно») и бесплатный почтовый домен @gmail.com вместо корпоративного."
+        },
+        {
+          tag: "Модуль 03 // Тайпсквоттинг",
+          question: "При переходе по ссылке из рекламы в адресной строке появляется этот адрес. Что с ним не так?",
+          code: "https://g00gle-account-recovery.com/auth",
+          options: [
+            "Используется устаревший протокол шифрования",
+            "Вместо букв «o» в названии бренда подставлены нули «00»",
+            "У официальных сайтов не бывает дефисов в адресе"
+          ],
+          correct: 1,
+          ok: "Чистая работа. Визуально «g00gle» легко спутать с оригиналом, если спешить. Всегда проверяй написание домена по буквам.",
+          fail: "Посмотри внимательнее: в названии бренда стоят два нуля (00) вместо букв «o». Мозг автоматически достраивает привычное слово."
+        },
+        {
+          tag: "Модуль 04 // Двойное расширение файлов",
+          question: "На почту пришел архив от неизвестного контрагента. Какой файл внутри гарантированно опасен?",
+          code: "Akt_sverki_2026.pdf.exe",
+          options: [
+            "Файл безопасен, так как в имени указано расширение .pdf",
+            "Это исполняемая программа (.exe), замаскированная под документ",
+            "Документы с датой в названии проверяются автоматически"
+          ],
+          correct: 1,
+          ok: "Именно так. Система определяет тип файла по последнему расширению после точки. Запуск «.exe» отдаст контроль над ПК злоумышленнику.",
+          fail: "Ловушка сработала. «.pdf» здесь — просто часть названия файла, а настоящий исполняемый формат стоит в самом конце — «.exe»."
+        },
+        {
+          tag: "Модуль 05 // Коды подтверждения (2FA)",
+          question: "Звонит «техподдержка» и просит продиктовать 6-значный код из SMS, чтобы отменить чужой вход в аккаунт. Твои действия?",
+          code: "SMS: Код подтверждения 849201. Никому не сообщайте этот код!",
+          options: [
+            "Продиктовать код, чтобы заблокировать злоумышленника",
+            "Сразу положить трубку: этот код нужен мошеннику для входа в твой профиль",
+            "Назвать только первые три цифры для сверки"
+          ],
+          correct: 1,
+          ok: "Правильно. Настоящая поддержка никогда не спрашивает коды из SMS. Этот код — последний барьер перед угоном аккаунта.",
+          fail: "Никогда не называй коды из SMS. Звонящий сам запустил сброс твоего пароля и ждет этот код, чтобы зайти в аккаунт."
+        },
+        {
+          tag: "Модуль 06 // Квишинг (Подмена QR-кодов)",
+          question: "В кафе поверх заводской наклейки с QR-кодом для оплаты наклеен второй стикер. Куда он ведет?",
+          code: "QR_SCAN -> https://pay-menu-terminal.xyz",
+          options: [
+            "На обновленное меню заведения",
+            "На фишинговый сайт мошенников для кражи данных банковской карты",
+            "На безопасную страницу быстрых платежей"
+          ],
+          correct: 1,
+          ok: "Отлично. Подмена физических QR-кодов в общественных местах — частый прием. Введя данные карты на таком сайте, ты отдашь их напрямую преступникам.",
+          fail: "Осторожно: поверх настоящего кода наклеили фальшивку. Ссылка ведет на сомнительный домен «.xyz», где украдут данные карты."
+        },
+        {
+          tag: "Модуль 07 // Поддельные формы входа (OAuth)",
+          question: "Незнакомый сайт предлагает войти через аккаунт крупной соцсети и запрашивает следующие разрешения. В чем угроза?",
+          code: "Запрос доступа: Чтение личных сообщений, управление аккаунтом, доступ к списку друзей",
+          options: [
+            "Это стандартный набор прав для обычной авторизации на сайте",
+            "Сайт получит полный доступ к переписке и сможет рассылать спам от твоего имени",
+            "Разрешения действуют только 5 минут после входа"
+          ],
+          correct: 1,
+          ok: "Верно. Для простого входа сайту нужен только твой базовый профиль и ID. Запрос на чтение переписки — явный признак перехвата аккаунта.",
+          fail: "Ошибка. Обычной авторизации не нужен доступ к чтению личных сообщений. Выдав эти права, ты отдаешь управление профилем."
+        },
+        {
+          tag: "Модуль 08 // Сокращенные ссылки",
+          question: "В комментарии под постом незнакомец оставляет короткую ссылку с подписью «Бесплатная раздача ключей и подписок». Как безопасно поступить?",
+          code: "https://bit.ly/3xFreeGift2026",
+          options: [
+            "Сразу перейти, пока не закончились подарки",
+            "Не переходить или сначала проверить конечный адрес через сервис-дешифратор",
+            "Открыть ссылку в режиме инкогнито — тогда вирусы не сработают"
+          ],
+          correct: 1,
+          ok: "В точку. Сокращатели ссылок прячут настоящий фишинговый домен. Режим инкогнито защищает только историю браузера, но не от кражи паролей.",
+          fail: "Не стоит кликать вслепую. Режим инкогнито не спасает от фишинга, а за короткой ссылкой может скрываться любой вредоносный ресурс."
+        },
+        {
+          tag: "Модуль 09 // Фейковые обновления браузера",
+          question: "На сайте с фильмами всплывает окно: «Ваш браузер устарел! Скачайте критическое обновление безопасности». Что делать?",
+          code: "DOWNLOAD: Chrome_Security_Patch_v142.exe (14.2 MB)",
+          options: [
+            "Закрыть вкладку: настоящие браузеры обновляются сами через встроенное меню",
+            "Скачать и запустить патч, чтобы защитить компьютер",
+            "Отключить антивирус перед установкой обновления"
+          ],
+          correct: 0,
+          ok: "Точно. Браузеры никогда не просят скачивать «.exe» файлы со сторонних сайтов. Под видом обновления скрывается троян-стилер.",
+          fail: "Это ловушка. Настоящие браузеры обновляются в фоновом режиме через собственные настройки, а не через всплывающие баннеры на сайтах."
+        },
+        {
+          tag: "Модуль 10 // Публичный Wi-Fi (Evil Twin)",
+          question: "В торговом центре ты видишь две открытые сети Wi-Fi без пароля: «Mall_Free_WiFi» и «Mall_Free_WiFi_5G_Fast». В чем риск подключения?",
+          code: "SSID: Mall_Free_WiFi_5G_Fast [Открытая сеть без шифрования]",
+          options: [
+            "Открытые сети работают медленнее домашних",
+            "Злоумышленник мог создать точку-двойник для перехвата трафика и подмены страниц",
+            "Никакого риска нет, если у телефона включен авиарежим"
+          ],
+          correct: 1,
+          ok: "Отличная бдительность. Атака «Злой двойник» (Evil Twin) позволяет хакеру перехватывать незашифрованные данные и подсовывать фейковые страницы авторизации.",
+          fail: "В открытых сетях легко развернуть точку-двойник для перехвата трафика. В таких сетях нельзя вводить пароли и заходить в банковские приложения."
+        }
+      ];
 
-    function getDefaultState() {
-      return {
-        currentStep: 0,
-        selectedOption: null,
-        answered: false,
-        xp: 0,
-        hp: 5,
-        streak: 1,
-        correctCount: 0,
-        history: []
-      };
-    }
+      var examQuestions = [
+        {
+          question: "Экзамен [1/5]: Какой из этих адресов принадлежит настоящему домену company.ru?",
+          code: "A) https://company.ru.account-login.net\nB) https://support.company.ru/help\nC) https://company-ru.support-desk.org",
+          options: [
+            "Вариант A",
+            "Вариант B",
+            "Вариант C"
+          ],
+          correct: 1,
+          ok: "Верно: в варианте B основной домен перед слешем — company.ru, а support — его поддомен.",
+          fail: "В варианте B основной домен — company.ru. В остальных случаях настоящие домены — account-login.net и support-desk.org."
+        },
+        {
+          question: "Экзамен [2/5]: Ты получил письмо от «службы доставки» с вложением «Nakladnaya_402.zip», внутри которого лежит файл «Nakladnaya.scr». Что это за формат?",
+          code: "FILE: Nakladnaya.scr (Заставка Windows)",
+          options: [
+            "Обычный скан документа в высоком разрешении",
+            "Исполняемый файл (как .exe), который часто используют для запуска вирусов",
+            "Текстовый файл с электронной подписью"
+          ],
+          correct: 1,
+          ok: "Верно: файлы .scr (скринсейверы) являются исполняемым кодом в Windows наравне с .exe.",
+          fail: "Формат .scr — это исполняемый файл Windows, который запускает программу так же, как и .exe."
+        },
+        {
+          question: "Экзамен [3/5]: На сайте банка в адресной строке горит значок замка (HTTPS), но домен написан с опечаткой: «sberbаnk.ru» (буква «а» из кириллицы). Безопасен ли сайт?",
+          code: "https://xn--sberbnk-6wa.ru (Punycode)",
+          options: [
+            "Да, замок HTTPS гарантирует, что сайт проверен и безопасен",
+            "Нет, HTTPS лишь шифрует соединение, но мошенники легко получают сертификат на поддельный домен",
+            "Да, если не сохранять пароль в браузере"
+          ],
+          correct: 1,
+          ok: "В точку: замочек HTTPS защищает канал связи от прослушки, но не подтверждает честность владельца сайта.",
+          fail: "HTTPS шифрует трафик, но не гарантирует подлинность сайта — фишеры тоже используют бесплатные SSL-сертификаты."
+        },
+        {
+          question: "Экзамен [4/5]: В Telegram тебе пишет знакомый с просьбой срочно занять 5000 рублей до вечера и скидывает фото банковской карты. Как поступить?",
+          code: "MSG: Привет! Выручи до вечера, скинь на карту друга, моя заблокирована.",
+          options: [
+            "Перевести деньги, ведь аккаунт принадлежит знакомому",
+            "Позвонить знакомому по телефону или задать личный вопрос, ответ на который знает только он",
+            "Попросить прислать голосовое сообщение"
+          ],
+          correct: 1,
+          ok: "Правильно: аккаунт могли угнать, а голосовые легко подделать из старых кружочков. Личный звонок решает проблему.",
+          fail: "Аккаунты часто взламывают ради рассылки по контактам, а голос подделывают из старых записей. Всегда перезванивай."
+        },
+        {
+          question: "Экзамен [5/5]: Утром на почту пришло уведомление о входе в твой аккаунт с незнакомого устройства в другой стране. Какой первый шаг самый правильный?",
+          code: "ALERT: Новый вход в аккаунт (IP: 185.220.101.4, Firefox / Linux)",
+          options: [
+            "Перейти по большой красной кнопке «Это не я» прямо из письма",
+            "Открыть настройки аккаунта вручную через официальное приложение/закладку, сменить пароль и завершить все сеансы",
+            "Игнорировать письмо, если пароль достаточно сложный"
+          ],
+          correct: 1,
+          ok: "Безупречно: само письмо о взломе может оказаться фишингом. Заходить в настройки нужно только через официальный адрес.",
+          fail: "Кнопка в письме может вести на поддельную страницу. Всегда заходи в настройки через официальный сайт или приложение вручную."
+        }
+      ];
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
-        const parsed = JSON.parse(raw);
+      function getInitialState() {
         return {
-          currentStep: Number(parsed.currentStep) || 0,
+          phase: "modules",
+          moduleIndex: 0,
+          examIndex: 0,
           selectedOption: null,
           answered: false,
-          xp: Number(parsed.xp) || 0,
-          hp: parsed.hp !== undefined ? Number(parsed.hp) : 5,
-          streak: Number(parsed.streak) || 1,
-          correctCount: Number(parsed.correctCount) || 0,
-          history: Array.isArray(parsed.history) ? parsed.history : []
+          xp: 0,
+          hp: 5,
+          modulesCorrect: 0,
+          examCorrect: 0,
+          history: []
         };
-      } catch (e) {
-        return getDefaultState();
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          currentStep: state.currentStep,
-          xp: state.xp,
-          hp: state.hp,
-          streak: state.streak,
-          correctCount: state.correctCount,
-          history: state.history
-        }));
-      } catch (e) {
-        // Игнорируем ошибку, если хранилище заблокировано
-      }
-    }
-
-    let state = loadState();
-
-    const lessonBody = document.getElementById("lesson-body");
-    const elliotWidget = document.getElementById("elliot-widget");
-    const elliotMessage = document.getElementById("elliot-message");
-    const elliotTitle = document.getElementById("elliot-title");
-    const historyPanel = document.getElementById("history-panel");
-    const historyList = document.getElementById("history-list");
-
-    function renderHistory() {
-      document.getElementById("history-count").textContent = state.history.length;
-      if (state.history.length === 0) {
-        historyList.innerHTML = '<div class="history-empty">Журнал пуст. Пройди первый модуль, чтобы записать результат.</div>';
-        return;
-      }
-      historyList.innerHTML = state.history.slice().reverse().map(function(entry) {
-        const statusClass = entry.ok ? "ok" : "fail";
-        const itemClass = entry.ok ? "" : "fail";
-        const statusLabel = entry.ok ? "[ДОСТУП РАЗРЕШЕН +15 XP]" : "[УЯЗВИМОСТЬ -1 HP]";
-        return (
-          '<div class="history-item ' + itemClass + '">' +
-            '<div class="history-top">' +
-              '<span>' + escapeHtml(entry.tag) + ' • ' + escapeHtml(entry.time) + '</span>' +
-              '<span class="history-status ' + statusClass + '">' + statusLabel + '</span>' +
-            '</div>' +
-            '<div>Ответ: ' + escapeHtml(entry.chosen) + '</div>' +
-          '</div>'
-        );
-      }).join("");
-    }
-
-    function syncHeaderAndProgress(completedCount) {
-      document.getElementById("xp-val").textContent = state.xp;
-      document.getElementById("hp-val").textContent = state.hp;
-      document.getElementById("streak-val").textContent = state.streak;
-      document.getElementById("modules-val").textContent = completedCount + " из " + lessons.length;
-      document.getElementById("progress-bar").style.width = ((completedCount / lessons.length) * 100) + "%";
-
-      if (completedCount >= lessons.length) {
-        const accuracy = Math.round((state.correctCount / lessons.length) * 100);
-        document.getElementById("rank-val").textContent = accuracy >= 80 ? "Мастер киберзащиты" : "Специалист безопасности";
-      } else if (completedCount >= 4) {
-        document.getElementById("rank-val").textContent = "Продвинутый аналитик";
-      } else if (completedCount >= 2) {
-        document.getElementById("rank-val").textContent = "Осторожный пользователь";
-      } else {
-        document.getElementById("rank-val").textContent = "Новичок в сети";
-      }
-    }
-
-    function renderLesson() {
-      hideElliot();
-      state.selectedOption = null;
-      state.answered = false;
-      syncHeaderAndProgress(Math.min(state.currentStep, lessons.length));
-      renderHistory();
-
-      if (state.currentStep >= lessons.length) {
-        renderCompleteScreen();
-        return;
       }
 
-      const item = lessons[state.currentStep];
-      document.getElementById("module-indicator").textContent = "root@elliot:~/lesson_0" + (state.currentStep + 1);
+      function readStorage() {
+        try {
+          return window.localStorage.getItem(STORAGE_KEY);
+        } catch (err) {
+          return memoryFallback;
+        }
+      }
 
-      lessonBody.innerHTML =
-        '<div class="task-tag">' + item.tag + '</div>' +
-        '<p class="question-text">' + item.question + '</p>' +
-        '<div class="code-sample">' + escapeHtml(item.code) + '</div>' +
-        '<div class="options-list">' +
-          item.options.map(function(opt, idx) {
-            return '<button class="option-btn" data-index="' + idx + '">[' + (idx + 1) + '] ' + opt + '</button>';
-          }).join("") +
-        '</div>' +
-        '<div class="actions">' +
-          '<button class="btn-ghost" id="reset-btn">Сбросить прогресс обучения</button>' +
-          '<button class="btn-primary" id="action-btn" disabled>Проверить</button>' +
-        '</div>';
+      function writeStorage(val) {
+        memoryFallback = val;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, val);
+        } catch (err) {
+          // Игнорируем ограничения песочницы content:// или инкогнито
+        }
+      }
 
-      document.querySelectorAll(".option-btn").forEach(function(btn) {
-        btn.addEventListener("click", function() {
-          if (state.answered) return;
-          document.querySelectorAll(".option-btn").forEach(function(b) {
-            b.classList.remove("selected");
-          });
-          btn.classList.add("selected");
-          state.selectedOption = Number(btn.dataset.index);
-          document.getElementById("action-btn").disabled = false;
-        });
-      });
+      function loadState() {
+        try {
+          var raw = readStorage();
+          if (!raw) return getInitialState();
+          var data = JSON.parse(raw);
+          var validPhases = ["modules", "exam_intro", "exam", "complete"];
+          return {
+            phase: validPhases.indexOf(data.phase) !== -1 ? data.phase : "modules",
+            moduleIndex: Math.min(Number(data.moduleIndex) || 0, modules.length),
+            examIndex: Math.min(Number(data.examIndex) || 0, examQuestions.length),
+            selectedOption: null,
+            answered: false,
+            xp: Number(data.xp) || 0,
+            hp: data.hp !== undefined ? Number(data.hp) : 5,
+            modulesCorrect: Number(data.modulesCorrect) || 0,
+            examCorrect: Number(data.examCorrect) || 0,
+            history: Array.isArray(data.history) ? data.history : []
+          };
+        } catch (e) {
+          return getInitialState();
+        }
+      }
 
-      document.getElementById("action-btn").addEventListener("click", handleAction);
-      document.getElementById("reset-btn").addEventListener("click", resetCurrentRun);
-    }
+      function saveState() {
+        try {
+          writeStorage(JSON.stringify({
+            phase: state.phase,
+            moduleIndex: state.moduleIndex,
+            examIndex: state.examIndex,
+            xp: state.xp,
+            hp: state.hp,
+            modulesCorrect: state.modulesCorrect,
+            examCorrect: state.examCorrect,
+            history: state.history
+          }));
+        } catch (e) {}
+      }
 
-    function handleAction() {
-      const actionBtn = document.getElementById("action-btn");
+      var state = loadState();
 
-      if (!state.answered) {
-        state.answered = true;
-        const item = lessons[state.currentStep];
-        const isCorrect = state.selectedOption === item.correct;
-        const optionButtons = document.querySelectorAll(".option-btn");
+      var appCard = document.getElementById("app-card");
+      var elliotWidget = document.getElementById("elliot-widget");
+      var elliotMessage = document.getElementById("elliot-message");
+      var elliotTitle = document.getElementById("elliot-title");
+      var historyDrawer = document.getElementById("history-drawer");
+      var historyList = document.getElementById("history-list");
 
-        optionButtons.forEach(function(btn, idx) {
-          btn.disabled = true;
-          if (idx === item.correct) btn.classList.add("correct");
-          if (idx === state.selectedOption && !isCorrect) btn.classList.add("wrong");
-        });
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
 
-        const now = new Date();
-        const timeStr = now.toLocaleDateString("ru-RU") + " " + now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+      function updateHeaderAndProgress() {
+        document.getElementById("xp-val").textContent = state.xp;
+        document.getElementById("hp-val").textContent = state.hp;
+        document.getElementById("history-count").textContent = state.history.length;
 
-        state.history.push({
-          tag: item.tag,
-          chosen: item.options[state.selectedOption],
-          ok: isCorrect,
-          time: timeStr
-        });
+        var totalSteps = modules.length + examQuestions.length;
+        var doneSteps = state.moduleIndex + state.examIndex;
+        var pct = Math.round((doneSteps / totalSteps) * 100);
 
-        if (isCorrect) {
-          state.xp += 15;
-          state.correctCount += 1;
-          showElliot(true, item.explanationOk);
+        document.getElementById("progress-bar").style.width = pct + "%";
+        document.getElementById("percent-val").textContent = pct + "%";
+
+        if (state.phase === "modules") {
+          document.getElementById("stage-summary").textContent = "Обучение: " + state.moduleIndex + " из " + modules.length + " модулей";
+        } else if (state.phase === "exam_intro") {
+          document.getElementById("stage-summary").textContent = "Модули завершены • Готовность к экзамену";
+        } else if (state.phase === "exam") {
+          document.getElementById("stage-summary").textContent = "Итоговый экзамен: " + state.examIndex + " из " + examQuestions.length + " вопросов";
         } else {
-          state.hp = Math.max(0, state.hp - 1);
-          showElliot(false, item.explanationFail);
+          document.getElementById("stage-summary").textContent = "Курс и экзамен полностью пройдены";
         }
 
-        const nextCompleted = state.currentStep + 1;
-        syncHeaderAndProgress(nextCompleted);
+        var rankEl = document.getElementById("rank-val");
+        if (state.phase === "complete") {
+          var examPct = Math.round((state.examCorrect / examQuestions.length) * 100);
+          rankEl.textContent = examPct >= 80 ? "Звание: Архитектор защиты" : "Звание: Сертифицированный аналитик";
+        } else if (state.phase === "exam" || state.phase === "exam_intro") {
+          rankEl.textContent = "Звание: Кандидат на допуск";
+        } else if (state.moduleIndex >= 5) {
+          rankEl.textContent = "Звание: Продвинутый аналитик";
+        } else if (state.moduleIndex >= 2) {
+          rankEl.textContent = "Звание: Осторожный пользователь";
+        } else {
+          rankEl.textContent = "Звание: Новичок в сети";
+        }
+      }
+
+      function renderHistory() {
+        if (state.history.length === 0) {
+          historyList.innerHTML = '<div style="color: var(--text-muted); font-size: 0.82rem;">Записей пока нет.</div>';
+          return;
+        }
+        historyList.innerHTML = state.history.slice().reverse().map(function(row) {
+          var cls = row.ok ? "tag-ok" : "tag-fail";
+          var mark = row.ok ? "OK" : "FAIL";
+          return (
+            '<div class="history-row">' +
+              '<span>' + escapeHtml(row.label) + ' — ' + escapeHtml(row.answer) + '</span>' +
+              '<span class="' + cls + '">[' + mark + ']</span>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function render() {
+        hideElliot();
+        state.selectedOption = null;
+        state.answered = false;
+        updateHeaderAndProgress();
         renderHistory();
 
-        // Сохраняем шаг сразу, чтобы при перезагрузке не проходить этот же вопрос заново
-        state.currentStep = nextCompleted;
-        saveState();
-
-        actionBtn.textContent = "Продолжить";
-      } else {
-        renderLesson();
+        if (state.phase === "modules") {
+          if (state.moduleIndex >= modules.length) {
+            state.phase = "exam_intro";
+            saveState();
+            render();
+            return;
+          }
+          renderQuestionCard(modules[state.moduleIndex], false);
+        } else if (state.phase === "exam_intro") {
+          renderExamIntro();
+        } else if (state.phase === "exam") {
+          if (state.examIndex >= examQuestions.length) {
+            state.phase = "complete";
+            saveState();
+            render();
+            return;
+          }
+          renderQuestionCard(examQuestions[state.examIndex], true);
+        } else {
+          renderCompleteScreen();
+        }
       }
-    }
 
-    function renderCompleteScreen() {
-      hideElliot();
-      const accuracy = Math.round((state.correctCount / lessons.length) * 100);
-      document.getElementById("module-indicator").textContent = "root@elliot:~/access_granted";
-      syncHeaderAndProgress(lessons.length);
+      function renderQuestionCard(item, isExam) {
+        var tagText = isExam
+          ? "Итоговый экзамен // Вопрос " + (state.examIndex + 1) + " из " + examQuestions.length
+          : item.tag;
+        var tagClass = isExam ? "stage-label exam-mode" : "stage-label";
 
-      lessonBody.innerHTML =
-        '<div class="result-box">' +
-          '<h2>&#127942; Урок пройден!</h2>' +
-          '<p class="subtitle">Ты успешно распознал все уловки мошенников и укрепил свою цифровую защиту.</p>' +
-          '<div class="result-metrics">' +
-            '<div class="metric-card">' +
-              '<div class="metric-label">Получено опыта</div>' +
-              '<div class="metric-val">+' + state.xp + ' XP</div>' +
-            '</div>' +
-            '<div class="metric-card">' +
-              '<div class="metric-label">Точность</div>' +
-              '<div class="metric-val">' + accuracy + '%</div>' +
-            '</div>' +
+        appCard.innerHTML =
+          '<span class="' + tagClass + '">' + tagText + '</span>' +
+          '<p class="question-text">' + item.question + '</p>' +
+          '<div class="code-sample">' + escapeHtml(item.code) + '</div>' +
+          '<div class="options-list">' +
+            item.options.map(function(opt, idx) {
+              return '<button type="button" class="option-btn" data-index="' + idx + '">[' + (idx + 1) + '] ' + opt + '</button>';
+            }).join("") +
           '</div>' +
-          '<button class="btn-primary" id="restart-btn">Пройти заново</button>' +
-        '</div>';
+          '<div class="card-footer">' +
+            '<button type="button" class="btn-text" id="reset-btn">Сбросить прогресс</button>' +
+            '<button type="button" class="btn-primary" id="action-btn" disabled>Проверить</button>' +
+          '</div>';
 
-      document.getElementById("restart-btn").addEventListener("click", resetCurrentRun);
-    }
+        var optionBtns = appCard.querySelectorAll(".option-btn");
+        for (var i = 0; i < optionBtns.length; i++) {
+          optionBtns[i].addEventListener("click", function() {
+            if (state.answered) return;
+            for (var j = 0; j < optionBtns.length; j++) {
+              optionBtns[j].classList.remove("selected");
+            }
+            this.classList.add("selected");
+            state.selectedOption = Number(this.getAttribute("data-index"));
+            document.getElementById("action-btn").disabled = false;
+          });
+        }
 
-    function showElliot(isCorrect, text) {
-      elliotWidget.classList.remove("error-mode");
-      if (!isCorrect) {
-        elliotWidget.classList.add("error-mode");
-        elliotTitle.textContent = "// Эллиот: Уязвимость!";
-      } else {
-        elliotTitle.textContent = "// Эллиот: Доступ разрешен";
+        document.getElementById("action-btn").addEventListener("click", function() {
+          handleCheck(item, isExam);
+        });
+        document.getElementById("reset-btn").addEventListener("click", resetAll);
       }
-      elliotMessage.textContent = text;
-      elliotWidget.classList.add("visible");
-    }
 
-    function hideElliot() {
-      elliotWidget.classList.remove("visible");
-    }
+      function handleCheck(item, isExam) {
+        var actionBtn = document.getElementById("action-btn");
 
-    document.getElementById("close-elliot").addEventListener("click", hideElliot);
+        if (!state.answered) {
+          state.answered = true;
+          var isCorrect = state.selectedOption === item.correct;
+          var buttons = appCard.querySelectorAll(".option-btn");
 
-    document.getElementById("toggle-history-btn").addEventListener("click", function() {
-      historyPanel.classList.toggle("open");
-    });
+          for (var i = 0; i < buttons.length; i++) {
+            buttons[i].disabled = true;
+            if (i === item.correct) buttons[i].classList.add("correct");
+            if (i === state.selectedOption && !isCorrect) buttons[i].classList.add("wrong");
+          }
 
-    document.getElementById("clear-history-btn").addEventListener("click", function() {
-      state.history = [];
-      saveState();
-      renderHistory();
-    });
+          var logLabel = isExam
+            ? "Экзамен #" + (state.examIndex + 1)
+            : "Модуль #" + (state.moduleIndex + 1);
 
-    function resetCurrentRun() {
-      const savedHistory = state.history;
-      state = getDefaultState();
-      state.history = savedHistory;
-      saveState();
-      renderLesson();
-    }
+          state.history.push({
+            label: logLabel,
+            answer: item.options[state.selectedOption],
+            ok: isCorrect
+          });
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
+          if (isCorrect) {
+            state.xp += isExam ? 30 : 15;
+            if (isExam) state.examCorrect += 1;
+            else state.modulesCorrect += 1;
+            showElliot(true, item.ok);
+          } else {
+            state.hp = Math.max(0, state.hp - 1);
+            showElliot(false, item.fail);
+          }
 
-    renderLesson();
+          if (isExam) {
+            state.examIndex += 1;
+            if (state.examIndex >= examQuestions.length) state.phase = "complete";
+          } else {
+            state.moduleIndex += 1;
+            if (state.moduleIndex >= modules.length) state.phase = "exam_intro";
+          }
+
+          saveState();
+          updateHeaderAndProgress();
+          renderHistory();
+          actionBtn.textContent = "Продолжить";
+        } else {
+          render();
+        }
+      }
+
+      function renderExamIntro() {
+        var modAccuracy = Math.round((state.modulesCorrect / modules.length) * 100);
+        appCard.innerHTML =
+          '<div class="center-screen">' +
+            '<span class="stage-label exam-mode" style="display:inline-block;">Допуск получен</span>' +
+            '<h2>Итоговый экзамен</h2>' +
+            '<p>Все 10 обучающих модулей пройдены (точность: ' + modAccuracy + '%). Впереди 5 контрольных кейсов с повышенной наградой (+30 XP за каждый правильный ответ).</p>' +
+            '<button type="button" class="btn-primary" id="start-exam-btn">Начать экзамен</button>' +
+          '</div>';
+
+        document.getElementById("start-exam-btn").addEventListener("click", function() {
+          state.phase = "exam";
+          saveState();
+          render();
+        });
+      }
+
+      function renderCompleteScreen() {
+        var totalQuestions = modules.length + examQuestions.length;
+        var totalCorrect = state.modulesCorrect + state.examCorrect;
+        var totalAccuracy = Math.round((totalCorrect / totalQuestions) * 100);
+        var examPassed = state.examCorrect >= 4;
+
+        appCard.innerHTML =
+          '<div class="center-screen">' +
+            '<span class="stage-label exam-mode" style="display:inline-block;">' + (examPassed ? 'Сертификация пройдена' : 'Экзамен завершен') + '</span>' +
+            '<h2>' + (examPassed ? '&#127942; Экзамен сдан!' : 'Требуется доработка') + '</h2>' +
+            '<p>' + (examPassed
+              ? 'Ты подтвердил навыки киберзащиты и научился вскрывать сложные схемы фишинга.'
+              : 'Ты прошел все модули, но на экзамене допустил больше одной ошибки. Попробуй пересдать для высшего звания.') + '</p>' +
+            '<div class="metrics-row">' +
+              '<div class="metric">' +
+                '<div class="metric-label">Накоплено опыта</div>' +
+                '<div class="metric-val">+' + state.xp + ' XP</div>' +
+              '</div>' +
+              '<div class="metric">' +
+                '<div class="metric-label">Экзамен</div>' +
+                '<div class="metric-val">' + state.examCorrect + ' из ' + examQuestions.length + '</div>' +
+              '</div>' +
+              '<div class="metric">' +
+                '<div class="metric-label">Общая точность</div>' +
+                '<div class="metric-val">' + totalAccuracy + '%</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">' +
+              '<button type="button" class="btn-text" id="retake-exam-btn">Пересдать экзамен</button>' +
+              '<button type="button" class="btn-primary" id="restart-all-btn">Пройти курс заново</button>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById("retake-exam-btn").addEventListener("click", function() {
+          state.phase = "exam";
+          state.examIndex = 0;
+          state.examCorrect = 0;
+          saveState();
+          render();
+        });
+
+        document.getElementById("restart-all-btn").addEventListener("click", resetAll);
+      }
+
+      function showElliot(isCorrect, text) {
+        elliotWidget.classList.remove("error-mode");
+        if (!isCorrect) {
+          elliotWidget.classList.add("error-mode");
+          elliotTitle.textContent = "// Эллиот: Уязвимость";
+        } else {
+          elliotTitle.textContent = "// Эллиот: Верно";
+        }
+        elliotMessage.textContent = text;
+        elliotWidget.classList.add("visible");
+      }
+
+      function hideElliot() {
+        elliotWidget.classList.remove("visible");
+      }
+
+      document.getElementById("close-elliot").addEventListener("click", hideElliot);
+
+      document.getElementById("toggle-history-btn").addEventListener("click", function() {
+        historyDrawer.classList.toggle("open");
+      });
+
+      document.getElementById("clear-history-btn").addEventListener("click", function() {
+        state.history = [];
+        saveState();
+        updateHeaderAndProgress();
+        renderHistory();
+      });
+
+      function resetAll() {
+        state = getInitialState();
+        saveState();
+        render();
+      }
+
+      render();
+    })();
   </script>
 </body>
 </html>
