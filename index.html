@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CatchThePhish — Интерактивный тренажер по защите от фишинга</title>
+    <style>
+        :root {
+            --primary: #58cc02;
+            --primary-dark: #46a302;
+            --secondary: #1cb0f6;
+            --secondary-dark: #1899d6;
+            --danger: #ff4b4b;
+            --danger-dark: #ea2b2b;
+            --warning: #ffc800;
+            --purple: #ce82ff;
+            --purple-dark: #a568cc;
+            --bg: #ffffff;
+            --surface: #f7f7f7;
+            --border: #e5e5e5;
+            --text: #3c3c3c;
+            --text-muted: #777777;
+            --font-main: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Верхняя панель навигации */
+        header {
+            border-bottom: 2px solid var(--border);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+            cursor: pointer;
+        }
+
+        .logo span.badge {
+            background: var(--secondary);
+            color: white;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+        }
+
+        .stat-streak { color: #ff9600; }
+        .stat-xp { color: var(--secondary); }
+        .stat-hearts { color: var(--danger); }
+
+        /* Основной контейнер */
+        main {
+            flex: 1;
+            max-width: 720px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 32px 20px 130px;
+        }
+
+        /* Карта уровней (Главный экран) */
+        .map-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .map-header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .map-header p {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        .rank-banner {
+            background: #f0f9ff;
+            border: 2px solid #bae6fd;
+            border-radius: 16px;
+            padding: 14px 20px;
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .rank-title {
+            font-weight: 800;
+            color: var(--secondary-dark);
+            font-size: 15px;
+        }
+
+        .rank-progress-text {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .levels-path {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 22px;
+            position: relative;
+        }
+
+        .level-card {
+            width: 100%;
+            max-width: 500px;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-bottom-width: 5px;
+            border-radius: 20px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            cursor: pointer;
+            transition: transform 0.1s ease, border-color 0.2s ease;
+        }
+
+        .level-card:hover:not(.locked) {
+            transform: translateY(-2px);
+            border-color: var(--secondary);
+        }
+
+        .level-card:active:not(.locked) {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        .level-card.locked {
+            opacity: 0.55;
+            cursor: not-allowed;
+            background: var(--surface);
+        }
+
+        .level-card.completed {
+            border-color: var(--primary);
+        }
+
+        .level-card.exam-card:not(.locked):not(.completed) {
+            border-color: var(--purple);
+        }
+
+        .level-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 0 var(--secondary-dark);
+        }
+
+        .level-card.exam-card .level-icon {
+            background: var(--purple);
+            box-shadow: 0 4px 0 var(--purple-dark);
+        }
+
+        .level-card.completed .level-icon {
+            background: var(--primary);
+            box-shadow: 0 4px 0 var(--primary-dark);
+        }
+
+        .level-card.locked .level-icon {
+            background: #cccccc;
+            box-shadow: 0 4px 0 #aaaaaa;
+        }
+
+        .level-info {
+            flex: 1;
+        }
+
+        .level-tag {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--secondary);
+            margin-bottom: 4px;
+        }
+
+        .level-card.exam-card .level-tag {
+            color: var(--purple-dark);
+        }
+
+        .level-card.completed .level-tag {
+            color: var(--primary);
+        }
+
+        .level-title {
+            font-size: 19px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .level-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Экран урока */
+        .lesson-screen {
+            display: none;
+        }
+
+        .lesson-top-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 26px;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .btn-close:hover {
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .progress-container {
+            flex: 1;
+            height: 16px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--primary);
+            border-radius: 10px;
+            transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-type-badge {
+            display: inline-block;
+            background: #e5f6ff;
+            color: var(--secondary-dark);
+            font-weight: 800;
+            font-size: 12px;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .question-prompt {
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 24px;
+            line-height: 1.3;
+        }
+
+        /* Карточка-симулятор (письмо, ссылка, мессенджер, QR) */
+        .artifact-box {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            font-size: 15px;
+        }
+
+        .browser-bar {
+            background: #ffffff;
+            border: 2px solid #dcdcdc;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            word-break: break-all;
+        }
+
+        .lock-icon {
+            color: var(--primary);
+        }
+
+        .msg-bubble {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 14px;
+            padding: 14px 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+
+        .msg-sender {
+            font-weight: 800;
+            font-size: 14px;
+            color: var(--secondary-dark);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .msg-text {
+            line-height: 1.5;
+            color: var(--text);
+        }
+
+        .email-card {
+            background: #ffffff;
+            border: 1px solid #dcdcdc;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .email-header {
+            background: #f1f3f4;
+            padding: 10px 14px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .email-body {
+            padding: 14px;
+            line-height: 1.5;
+        }
+
+        /* Варианты ответов */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-bottom-width: 4px;
+            border-radius: 16px;
+            padding: 16px 20px;
+            text-align: left;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.1s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: var(--surface);
+        }
+
+        .option-btn.selected {
+            border-color: var(--secondary);
+            background: #ddf4ff;
+            color: var(--secondary-dark);
+        }
+
+        .option-btn.correct {
+            border-color: var(--primary);
+            background: #d7ffb8;
+            color: var(--primary-dark);
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background: #ffdfe0;
+            color: var(--danger-dark);
+        }
+
+        .option-key {
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            flex-shrink: 0;
+            background: white;
+        }
+
+        .option-btn.selected .option-key {
+            border-color: var(--secondary);
+            color: var(--secondary-dark);
+        }
+
+        /* Нижняя панель проверки и фидбека */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            border-top: 2px solid var(--border);
+            background: var(--bg);
+            padding: 20px;
+            z-index: 100;
+            transition: background 0.2s ease;
+        }
+
+        .bottom-bar.feedback-correct {
+            background: #d7ffb8;
+            border-top-color: #b8f28b;
+        }
+
+        .bottom-bar.feedback-wrong {
+            background: #ffdfe0;
+            border-top-color: #ffc1c1;
+        }
+
+        .bottom-inner {
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .feedback-content {
+            display: none;
+            flex: 1;
+        }
+
+        .feedback-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-correct .feedback-title { color: var(--primary-dark); }
+        .feedback-wrong .feedback-title { color: var(--danger-dark); }
+
+        .feedback-explanation {
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .feedback-correct .feedback-explanation { color: var(--primary-dark); }
+        .feedback-wrong .feedback-explanation { color: var(--danger-dark); }
+
+        .btn-action {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-bottom: 4px solid var(--primary-dark);
+            border-radius: 16px;
+            padding: 14px 32px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            margin-left: auto;
+            min-width: 170px;
+        }
+
+        .btn-action:disabled {
+            background: #e5e5e5;
+            color: #afafaf;
+            border-bottom-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .btn-action.btn-danger {
+            background: var(--danger);
+            border-bottom-color: var(--danger-dark);
+        }
+
+        /* Экран завершения уровня / окончания жизней */
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .result-emoji {
+            font-size: 72px;
+            margin-bottom: 16px;
+        }
+
+        .result-title {
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--primary);
+        }
+
+        .result-title.fail {
+            color: var(--danger);
+        }
+
+        .result-subtitle {
+            font-size: 17px;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            max-width: 480px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .result-cards {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        .result-stat-box {
+            border: 2px solid var(--warning);
+            border-radius: 16px;
+            overflow: hidden;
+            min-width: 140px;
+        }
+
+        .result-stat-header {
+            background: var(--warning);
+            color: white;
+            font-weight: 800;
+            font-size: 12px;
+            padding: 6px 12px;
+            text-transform: uppercase;
+        }
+
+        .result-stat-val {
+            font-size: 24px;
+            font-weight: 800;
+            padding: 16px;
+            color: #d99b00;
+        }
+
+        .reset-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .reset-btn:hover {
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        footer.project-credit {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 48px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 600px) {
+            .stats-bar { gap: 8px; }
+            .stat-item { padding: 4px 8px; font-size: 14px; }
+            .bottom-inner { flex-direction: column; align-items: stretch; }
+            .btn-action { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo" onclick="goHome()">
+        🐟 CatchThePhish <span class="badge">Тренажер</span>
+    </div>
+    <div class="stats-bar">
+        <div class="stat-item stat-streak" title="Ударный режим">🔥 <span id="streak-val">1</span></div>
+        <div class="stat-item stat-xp" title="Очки опыта">⚡ <span id="xp-val">0</span> XP</div>
+        <div class="stat-item stat-hearts" title="Жизни">❤️ <span id="hearts-val">5</span></div>
+    </div>
+</header>
+
+<main>
+    <!-- ГЛАВНЫЙ ЭКРАН: КАРТА КУРСА -->
+    <section id="map-screen">
+        <div class="map-header">
+            <h1>Путь киберзащитника</h1>
+            <p>Проходи микроуроки, распознавай уловки мошенников и зарабатывай опыт</p>
+        </div>
+
+        <div class="rank-banner">
+            <div class="rank-title" id="rank-display">Звание: Новичок в сети</div>
+            <div class="rank-progress-text" id="modules-progress">Пройдено модулей: 0 из 6</div>
+        </div>
+
+        <div class="levels-path" id="levels-container"></div>
+
+        <footer class="project-credit">
+            <div>Индивидуальный проект «CatchThePhish» • Выполнил: Табаков Илья Алексеевич, МБОУ «Гимназия №1 им. Тасирова Г.Х. г. Белово»</div>
+            <button class="reset-btn" onclick="resetProgress()">Сбросить прогресс обучения</button>
+        </footer>
+    </section>
+
+    <!-- ЭКРАН УРОКА -->
+    <section id="lesson-screen" class="lesson-screen">
+        <div class="lesson-top-bar">
+            <button class="btn-close" onclick="goHome()" title="Выйти из урока">✕</button>
+            <div class="progress-container">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="question-type-badge" id="q-badge">Анализ ссылки</div>
+        <h2 class="question-prompt" id="q-prompt">Текст вопроса</h2>
+
+        <div class="artifact-box" id="q-artifact"></div>
+
+        <div class="options-grid" id="q-options"></div>
+    </section>
+
+    <!-- ЭКРАН РЕЗУЛЬТАТОВ -->
+    <section id="result-screen" class="result-screen">
+        <div class="result-emoji" id="res-emoji">🏆</div>
+        <h2 class="result-title" id="res-title">Урок пройден!</h2>
+        <p class="result-subtitle" id="res-subtitle">Ты успешно распознал все уловки мошенников и укрепил свою цифровую защиту.</p>
+
+        <div class="result-cards" id="res-cards">
+            <div class="result-stat-box">
+                <div class="result-stat-header">Получено опыта</div>
+                <div class="result-stat-val" id="res-xp">+30 XP</div>
+            </div>
+            <div class="result-stat-box" style="border-color: var(--primary);">
+                <div class="result-stat-header" style="background: var(--primary);">Точность</div>
+                <div class="result-stat-val" id="res-acc" style="color: var(--primary-dark);">100%</div>
+            </div>
+        </div>
+
+        <button class="btn-action" onclick="goHome()">Продолжить</button>
+    </section>
+</main>
+
+<!-- НИЖНЯЯ ПАНЕЛЬ ДЕЙСТВИЯ -->
+<div class="bottom-bar" id="bottom-bar" style="display: none;">
+    <div class="bottom-inner">
+        <div class="feedback-content" id="feedback-content">
+            <div class="feedback-title" id="feedback-title">Отлично!</div>
+            <div class="feedback-explanation" id="feedback-explanation">Объяснение ответа.</div>
+        </div>
+        <button class="btn-action" id="btn-main-action" onclick="handleMainAction()" disabled>Проверить</button>
+    </div>
+</div>
+
+<script>
+    // Расширенная база модулей (6 уровней)
+    const COURSE_MODULES = [
+        {
+            id: 1,
+            tag: "Модуль 1 • Основы",
+            title: "Поддельные ссылки и домены",
+            desc: "Научись находить тайпсквоттинг и фейковые адреса сайтов.",
+            icon: "🔗",
+            xpReward: 30,
+            questions: [
+                {
+                    badge: "Проверка адресной строки",
+                    prompt: "Тебе прислали ссылку для входа в аккаунт ВКонтакте. Что с ней не так?",
+                    artifactType: "url",
+                    artifactContent: "https://vk-id-security-login.com/auth",
+                    options: [
+                        "Все в порядке, есть значок безопасного протокола HTTPS",
+                        "Это фишинг: настоящий домен ВКонтакте — vk.com, а не vk-id-security-login.com",
+                        "Опасность только в том, что в ссылке нет www"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Мошенники часто регистрируют длинные домены со словами «security» или «login». Наличие HTTPS (замочка) означает лишь шифрование трафика, но не честность владельца сайта."
+                },
+                {
+                    badge: "Тайпсквоттинг",
+                    prompt: "Ты хочешь зайти на портал Госуслуг. Какая из ссылок является настоящей?",
+                    artifactType: "text",
+                    artifactContent: "Внимательно проверь каждую букву в доменном имени перед вводом пароля.",
+                    options: [
+                        "https://www.gosuslugi.ru",
+                        "https://www.gosuslugi-vyplaty.ru",
+                        "https://www.gosus1ugi.ru"
+                    ],
+                    correctIndex: 0,
+                    explanation: "Третий вариант использует цифру «1» вместо буквы «l» (тайпсквоттинг), а второй — посторонний домен с припиской «vyplaty». Официальный сайт всегда находится строго на gosuslugi.ru."
+                },
+                {
+                    badge: "Поддомены",
+                    prompt: "Посмотри внимательно на этот адрес. Какому сайту он на самом деле принадлежит?",
+                    artifactType: "url",
+                    artifactContent: "https://sberbank.ru.id84920-verify.xyz/login",
+                    options: [
+                        "Официальному сайту Сбербанка",
+                        "Подозрительному сайту id84920-verify.xyz",
+                        "Государственному порталу проверки банков"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Главный домен всегда стоит перед первым одиночным слешем (/). В данном случае это «id84920-verify.xyz», а «sberbank.ru» — всего лишь его поддомен, созданный для обмана."
+                }
+            ]
+        },
+        {
+            id: 2,
+            tag: "Модуль 2 • Мессенджеры",
+            title: "Ловушки в Telegram и соцсетях",
+            desc: "Разбираем фейковые голосования, подарки Premium и угон аккаунтов.",
+            icon: "💬",
+            xpReward: 40,
+            questions: [
+                {
+                    badge: "Сообщение от знакомого",
+                    prompt: "Одноклассница прислала сообщение в Telegram. Определи, что здесь происходит:",
+                    artifactType: "message",
+                    sender: "Алина К.",
+                    time: "14:22",
+                    messageText: "Привет! Проголосуй пожалуйста за мою племянницу в конкурсе рисунков, ей не хватает 3 голосов до победы 🙏 Вот ссылка: https://kids-art-vote.ru/p718",
+                    options: [
+                        "Это классическая схема угона аккаунта через фейковое голосование",
+                        "Обычная просьба, можно смело авторизоваться через номер телефона",
+                        "Безопасно, если открыть ссылку с телефона, а не с компьютера"
+                    ],
+                    correctIndex: 0,
+                    explanation: "Сайты с «голосованием» просят ввести номер телефона и код подтверждения из Telegram. Введя код, ты передашь мошенникам полный доступ к своему аккаунту."
+                },
+                {
+                    badge: "Подарок подписки",
+                    prompt: "Тебе пришло уведомление о подарке Telegram Premium. На что обратить внимание?",
+                    artifactType: "message",
+                    sender: "Telegram Security Bot",
+                    time: "18:05",
+                    messageText: "Вам подарили подписку Telegram Premium на 3 месяца! Чтобы активировать подарок, подтвердите вход по ссылке: t.me-gift-claim.xyz",
+                    options: [
+                        "Настоящий подарок в Telegram активируется кнопкой прямо внутри чата без перехода на внешние сайты",
+                        "Нужно перейти по ссылке и ввести облачный пароль",
+                        "Домен .xyz принадлежит официальной команде Telegram"
+                    ],
+                    correctIndex: 0,
+                    explanation: "Официальные подарки в Telegram никогда не требуют ввода пароля или кода на сторонних сайтах вроде .xyz."
+                },
+                {
+                    badge: "Поддержка платформы",
+                    prompt: "Тебе пишет аккаунт с аватаркой службы поддержки и пугает удалением профиля через 2 часа. Как поступить?",
+                    artifactType: "message",
+                    sender: "Support Service",
+                    time: "21:10",
+                    messageText: "Внимание! На ваш аккаунт поступили жалобы. Чтобы избежать блокировки в течение 2 часов, пройдите верификацию по ссылке.",
+                    options: [
+                        "Срочно перейти по ссылке, чтобы не потерять переписки",
+                        "Игнорировать и заблокировать: это прием запугивания и искусственной спешки",
+                        "Отправить им свой пароль в ответном сообщении для проверки"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Мошенники используют социальную инженерию — создают панику и жесткий дедлайн («2 часа»), чтобы жертва действовала на эмоциях и не проверила информацию."
+                }
+            ]
+        },
+        {
+            id: 3,
+            tag: "Модуль 3 • Электронная почта",
+            title: "Опасные письма и вложения",
+            desc: "Как распознать поддельную рассылку от банка, школы или маркетплейса.",
+            icon: "📧",
+            xpReward: 40,
+            questions: [
+                {
+                    badge: "Анализ заголовка письма",
+                    prompt: "Тебе пришло письмо якобы от крупного маркетплейса. Что выдает мошенников?",
+                    artifactType: "email",
+                    from: "Ozon Support <support@ozon-bonus-promo99.ru>",
+                    subject: "Вам начислено 5000 бонусных баллов! Сгорят сегодня!",
+                    body: "Для зачисления баллов перейдите в личный кабинет и подтвердите данные банковской карты.",
+                    options: [
+                        "Адрес отправителя «ozon-bonus-promo99.ru» и требование ввести данные карты",
+                        "То, что в теме письма есть восклицательный знак",
+                        "Письмо пришло в будний день"
+                    ],
+                    correctIndex: 0,
+                    explanation: "Официальные письма приходят только с основного домена компании (например, @ozon.ru), а для начисления бонусов никогда не запрашивают данные карты."
+                },
+                {
+                    badge: "Подозрительные файлы",
+                    prompt: "На почту пришло письмо с темой «Список участников олимпиады» и вложением «Spisok_uchastnikov.exe». Твои действия?",
+                    artifactType: "text",
+                    artifactContent: "Внимание на расширение файла: .exe вместо привычных .pdf или .docx.",
+                    options: [
+                        "Скачать и запустить, чтобы найти свою фамилию",
+                        "Не открывать и удалить: под видом документа скрывается исполняемая вирусная программа (.exe)",
+                        "Переслать файл одноклассникам, чтобы они проверили первыми"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Текстовые документы и таблицы имеют расширения .docx, .pdf, .xlsx. Расширение .exe — это программа, запуск которой может заразить компьютер вирусом-стилером."
+                },
+                {
+                    badge: "Сброс пароля",
+                    prompt: "Тебе пришло письмо: «Кто-то пытается войти в ваш аккаунт. Если это не вы, нажмите кнопку для отмены входа». Как правильнее поступить?",
+                    artifactType: "text",
+                    artifactContent: "Письмо выглядит очень правдоподобно, с логотипом известного сервиса.",
+                    options: [
+                        "Нажать на кнопку прямо в письме и ввести старый пароль",
+                        "Не нажимать на ссылки в письме, а открыть сайт/приложение сервиса вручную и проверить историю входов",
+                        "Переслать письмо в службу поддержки с прикрепленным паролем"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Это классическая уловка. Безопаснее всего закрыть письмо, самостоятельно зайти в настройки безопасности через официальное приложение и при необходимости сменить пароль там."
+                }
+            ]
+        },
+        {
+            id: 4,
+            tag: "Модуль 4 • Игры и финансы",
+            title: "Читы, донаты и фейк-магазины",
+            desc: "Защита игровых аккаунтов Steam, Roblox и банковских карт при покупках.",
+            icon: "🎮",
+            xpReward: 50,
+            questions: [
+                {
+                    badge: "Бесплатная игровая валюта",
+                    prompt: "В комментариях под видео предлагают генератор бесплатных Robux / V-Bucks. В чем подвох?",
+                    artifactType: "text",
+                    artifactContent: "Сайт просит ввести логин, пароль от игрового аккаунта и выбрать количество бесплатной валюты.",
+                    options: [
+                        "Генераторов игровой валюты не существует — это способ украсть аккаунт",
+                        "Генератор сработает, если указать старый пароль",
+                        "Это официальная акция разработчиков для подписчиков YouTube"
+                    ],
+                    correctIndex: 0,
+                    explanation: "Игровая валюта хранится на защищенных серверах разработчиков. Любой сайт, обещающий бесплатный донат в обмен на пароль, создан для кражи аккаунтов."
+                },
+                {
+                    badge: "Дешевые товары в сети",
+                    prompt: "Ты нашел интернет-магазин, где популярные наушники стоят в 3 раза дешевле, но оплата принимается только переводом на карту физического лица по номеру телефона. Стоит ли покупать?",
+                    artifactType: "text",
+                    artifactContent: "На сайте нет юридических реквизитов (ИНН/ОГРН), а все отзывы написаны в один день.",
+                    options: [
+                        "Да, пока товар не раскупили по выгодной цене",
+                        "Нет, это фейковый магазин: после перевода денег на карту мошенники перестанут отвечать",
+                        "Да, если попросить продавца прислать фото коробки"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Перевод по номеру карты физлицу лишает покупателя чека и защиты банка. В случае обмана вернуть такие деньги крайне сложно."
+                },
+                {
+                    badge: "Безопасная сделка",
+                    prompt: "Ты продаешь вещь на доске объявлений. Покупатель пишет в мессенджер и скидывает ссылку: «Я уже оплатил, перейдите по ссылке и введите данные карты, чтобы получить деньги». Что это?",
+                    artifactType: "message",
+                    sender: "Покупатель Алексей",
+                    time: "16:40",
+                    messageText: "Оформил доставку! Чтобы средства зачислились на карту, подтвердите получение вот здесь: https://avito-pay-receive.online/order881",
+                    options: [
+                        "Фишинг: для получения перевода на карту достаточно номера карты, а не ввода CVC-кода и пароля на стороннем сайте",
+                        "Стандартная процедура получения оплаты через доставку",
+                        "Нужно ввести данные карты, на которой нет денег, тогда все пройдет безопасно"
+                    ],
+                    correctIndex: 0,
+                    explanation: "Никогда не переходите для оплаты или получения денег в сторонние мессенджеры и не вводите CVC-код (три цифры на обороте) для «зачисления» средств."
+                }
+            ]
+        },
+        {
+            id: 5,
+            tag: "Модуль 5 • Офлайн и телефон",
+            title: "QR-фишинг (квишинг) и звонки",
+            desc: "Угрозы в реальном мире: поддельные QR-коды и телефонные аферисты.",
+            icon: "📱",
+            xpReward: 50,
+            questions: [
+                {
+                    badge: "Квишинг (QR-фишинг)",
+                    prompt: "На подъезде или остановке висит объявление с QR-кодом: «Чат жильцов дома» или «Бесплатный городской Wi-Fi». В чем может быть опасность?",
+                    artifactType: "text",
+                    artifactContent: "Камера телефона сразу открывает ссылку, зашитую в QR-код, без предварительного просмотра адреса.",
+                    options: [
+                        "QR-код может вести на фишинговый сайт для кражи аккаунта Telegram или установки вредоносного файла",
+                        "QR-коды абсолютно безопасны, так как их проверяет полиция",
+                        "Сканирование QR-кода может разрядить батарею телефона"
+                    ],
+                    correctIndex: 0,
+                    explanation: "Мошенники часто наклеивают свои QR-коды поверх настоящих (на парковках, в кафе, в подъездах). Всегда смотри, какой адрес сайта отображается перед переходом."
+                },
+                {
+                    badge: "Телефонное мошенничество (вишинг)",
+                    prompt: "Тебе звонит «сотрудник сотового оператора» и говорит, что срок действия твоей SIM-карты истекает сегодня, и нужно продиктовать код из SMS для продления. Твои действия?",
+                    artifactType: "text",
+                    artifactContent: "Собеседник торопит и предупреждает, что через 5 минут номер заблокируют.",
+                    options: [
+                        "Продиктовать код, чтобы не остаться без связи",
+                        "Положить трубку: договоры на связь бессрочные, а код из SMS нужен мошенникам для входа на Госуслуги или в личный кабинет",
+                        "Спросить фамилию оператора и после этого назвать код"
+                    ],
+                    correctIndex: 1,
+                    explanation: "SIM-карты не имеют срока действия, который нужно «продлевать по SMS». Никому и никогда нельзя называть коды из сообщений."
+                },
+                {
+                    badge: "Двухфакторная аутентификация (2FA)",
+                    prompt: "Зачем нужно включать двухфакторную аутентификацию (облачный пароль) в соцсетях и почте?",
+                    artifactType: "text",
+                    artifactContent: "Даже если злоумышленник узнает твой основной пароль или перехватит SMS-код, он упрется в дополнительный рубеж защиты.",
+                    options: [
+                        "Она ускоряет загрузку страниц в браузере",
+                        "Она защищает аккаунт от входа с нового устройства без второго подтверждения",
+                        "Она автоматически удаляет спам из личных сообщений"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Двухфакторная аутентификация (2FA) — один из самых надежных способов защиты, так как одного украденного пароля мошеннику будет недостаточно."
+                }
+            ]
+        },
+        {
+            id: 6,
+            tag: "Модуль 6 • Итоговая аттестация",
+            title: "Экзамен киберзащитника",
+            desc: "Комплексная проверка всех навыков. Пройди без потери всех жизней!",
+            icon: "🏆",
+            isExam: true,
+            xpReward: 100,
+            questions: [
+                {
+                    badge: "Экзамен • Вопрос 1 из 4",
+                    prompt: "Какой главный прием социальной инженерии используют мошенники в письмах о «выигрыше приза» или «блокировке счета»?",
+                    artifactType: "text",
+                    artifactContent: "«Поздравляем! Вы выбраны победителем розыгрыша! Заберите приз в течение 10 минут, иначе он сгорит!»",
+                    options: [
+                        "Сложный взлом серверов провайдера",
+                        "Давление на сильные эмоции (страх, жадность) в сочетании с искусственной спешкой",
+                        "Подмена MAC-адреса смартфона"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Социальная инженерия опирается на человеческие эмоции и дефицит времени, чтобы заставить жертву действовать импульсивно."
+                },
+                {
+                    badge: "Экзамен • Вопрос 2 из 4",
+                    prompt: "Выбери полностью безопасную ссылку на официальный сайт Российской железной дороги:",
+                    artifactType: "text",
+                    artifactContent: "Сравни доменные имена первого и второго уровня.",
+                    options: [
+                        "https://rzd-bilet-online.ru/tickets",
+                        "https://www.rzd.ru",
+                        "https://rzd.ru.express-kassa.com"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Только «rzd.ru» является официальным доменом компании. Остальные варианты — сторонние домены."
+                },
+                {
+                    badge: "Экзамен • Вопрос 3 из 4",
+                    prompt: "В мессенджере друг просит срочно перевести 2000 рублей на незнакомую карту, обещая вернуть вечером. Как лучше поступить?",
+                    artifactType: "message",
+                    sender: "Максим (Одноклассник)",
+                    time: "11:15",
+                    messageText: "Слушай, выручи срочно, карта заблокирована, скинь 2000 на этот номер, вечером отдам 100%!",
+                    options: [
+                        "Сразу перевести, ведь это сообщение с аккаунта друга",
+                        "Позвонить другу по обычной телефонной связи или задать контрольный вопрос, который знает только он",
+                        "Попросить прислать фото карты"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Аккаунты друзей часто взламывают. Звонок голосом по телефону мгновенно раскроет обман."
+                },
+                {
+                    badge: "Экзамен • Вопрос 4 из 4",
+                    prompt: "Ты случайно ввел свой пароль на фишинговом сайте. Какой порядок действий самый правильный?",
+                    artifactType: "text",
+                    artifactContent: "Нужно минимизировать ущерб в первые минуты после инцидента.",
+                    options: [
+                        "Удалить историю браузера и выключить компьютер на сутки",
+                        "Срочно сменить пароль на официальном сайте, завершить все активные сеансы и включить 2FA",
+                        "Написать мошенникам с просьбой удалить твои данные"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Смена пароля на настоящем сайте и принудительное завершение всех чужих сеансов сразу выкинут злоумышленника из твоего аккаунта."
+                }
+            ]
+        }
+    ];
+
+    // Состояние приложения
+    let state = {
+        xp: 0,
+        hearts: 5,
+        streak: 1,
+        completedModules: [],
+        currentModule: null,
+        currentQuestionIndex: 0,
+        selectedOption: null,
+        isChecked: false,
+        correctAnswersCount: 0
+    };
+
+    try {
+        const saved = localStorage.getItem("catchThePhish_state_v2");
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            state.xp = parsed.xp || 0;
+            state.hearts = parsed.hearts !== undefined ? parsed.hearts : 5;
+            state.streak = parsed.streak || 1;
+            state.completedModules = parsed.completedModules || [];
+        }
+    } catch (e) {}
+
+    function saveState() {
+        try {
+            localStorage.setItem("catchThePhish_state_v2", JSON.stringify({
+                xp: state.xp,
+                hearts: state.hearts,
+                streak: state.streak,
+                completedModules: state.completedModules
+            }));
+        } catch (e) {}
+    }
+
+    function getRankName(xp) {
+        if (xp >= 250) return "Мастер кибербезопасности 🛡️";
+        if (xp >= 150) return "Опытный аналитик 🔍";
+        if (xp >= 70) return "Внимательный пользователь 💡";
+        return "Новичок в сети 🌱";
+    }
+
+    function updateHeaderStats() {
+        document.getElementById("xp-val").textContent = state.xp;
+        document.getElementById("hearts-val").textContent = state.hearts;
+        document.getElementById("streak-val").textContent = state.streak;
+
+        const rankEl = document.getElementById("rank-display");
+        const progEl = document.getElementById("modules-progress");
+        if (rankEl) rankEl.textContent = "Звание: " + getRankName(state.xp);
+        if (progEl) progEl.textContent = `Пройдено модулей: ${state.completedModules.length} из ${COURSE_MODULES.length}`;
+    }
+
+    function resetProgress() {
+        state.xp = 0;
+        state.hearts = 5;
+        state.streak = 1;
+        state.completedModules = [];
+        saveState();
+        updateHeaderStats();
+        renderMap();
+    }
+
+    function renderMap() {
+        const container = document.getElementById("levels-container");
+        container.innerHTML = "";
+
+        COURSE_MODULES.forEach((mod, index) => {
+            const isCompleted = state.completedModules.includes(mod.id);
+            const isUnlocked = index === 0 || state.completedModules.includes(COURSE_MODULES[index - 1].id) || isCompleted;
+
+            const card = document.createElement("div");
+            card.className = "level-card"
+                + (isCompleted ? " completed" : "")
+                + (!isUnlocked ? " locked" : "")
+                + (mod.isExam ? " exam-card" : "");
+
+            card.innerHTML = `
+                <div class="level-icon">${isCompleted ? "✓" : (isUnlocked ? mod.icon : "🔒")}</div>
+                <div class="level-info">
+                    <div class="level-tag">${mod.tag} ${isCompleted ? "• Пройдено" : ""}</div>
+                    <div class="level-title">${mod.title}</div>
+                    <div class="level-desc">${mod.desc}</div>
+                </div>
+            `;
+
+            if (isUnlocked) {
+                card.onclick = () => startModule(mod.id);
+            }
+
+            container.appendChild(card);
+        });
+    }
+
+    function goHome() {
+        document.getElementById("map-screen").style.display = "block";
+        document.getElementById("lesson-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "none";
+        document.getElementById("bottom-bar").style.display = "none";
+        if (state.hearts === 0) {
+            state.hearts = 5;
+            saveState();
+        }
+        updateHeaderStats();
+        renderMap();
+    }
+
+    function startModule(moduleId) {
+        if (state.hearts <= 0) {
+            state.hearts = 5;
+        }
+        const mod = COURSE_MODULES.find(m => m.id === moduleId);
+        if (!mod) return;
+
+        state.currentModule = mod;
+        state.currentQuestionIndex = 0;
+        state.correctAnswersCount = 0;
+        state.selectedOption = null;
+        state.isChecked = false;
+
+        document.getElementById("map-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "none";
+        document.getElementById("lesson-screen").style.display = "block";
+        document.getElementById("bottom-bar").style.display = "block";
+
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const mod = state.currentModule;
+        const q = mod.questions[state.currentQuestionIndex];
+        state.selectedOption = null;
+        state.isChecked = false;
+
+        const progressPercent = (state.currentQuestionIndex / mod.questions.length) * 100;
+        document.getElementById("progress-fill").style.width = progressPercent + "%";
+
+        document.getElementById("q-badge").textContent = q.badge;
+        document.getElementById("q-prompt").textContent = q.prompt;
+
+        const artifactEl = document.getElementById("q-artifact");
+        if (q.artifactType === "url") {
+            artifactEl.innerHTML = `
+                <div class="browser-bar">
+                    <span class="lock-icon">🔒</span>
+                    <span>${q.artifactContent}</span>
+                </div>
+            `;
+        } else if (q.artifactType === "message") {
+            artifactEl.innerHTML = `
+                <div class="msg-bubble">
+                    <div class="msg-sender">
+                        <span>${q.sender}</span>
+                        <span style="color:#999; font-weight:400;">${q.time}</span>
+                    </div>
+                    <div class="msg-text">${q.messageText}</div>
+                </div>
+            `;
+        } else if (q.artifactType === "email") {
+            artifactEl.innerHTML = `
+                <div class="email-card">
+                    <div class="email-header">
+                        <div><strong>От:</strong> ${q.from}</div>
+                        <div><strong>Тема:</strong> ${q.subject}</div>
+                    </div>
+                    <div class="email-body">${q.body}</div>
+                </div>
+            `;
+        } else {
+            artifactEl.innerHTML = `<div style="line-height:1.5; color:#444;">${q.artifactContent}</div>`;
+        }
+
+        const optionsEl = document.getElementById("q-options");
+        optionsEl.innerHTML = "";
+        q.options.forEach((optText, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerHTML = `
+                <span class="option-key">${idx + 1}</span>
+                <span>${optText}</span>
+            `;
+            btn.onclick = () => selectOption(idx);
+            optionsEl.appendChild(btn);
+        });
+
+        const bottomBar = document.getElementById("bottom-bar");
+        bottomBar.className = "bottom-bar";
+        document.getElementById("feedback-content").style.display = "none";
+
+        const actionBtn = document.getElementById("btn-main-action");
+        actionBtn.textContent = "Проверить";
+        actionBtn.className = "btn-action";
+        actionBtn.disabled = true;
+    }
+
+    function selectOption(idx) {
+        if (state.isChecked) return;
+        state.selectedOption = idx;
+
+        const buttons = document.querySelectorAll(".option-btn");
+        buttons.forEach((btn, i) => {
+            btn.classList.toggle("selected", i === idx);
+        });
+
+        document.getElementById("btn-main-action").disabled = false;
+    }
+
+    function handleMainAction() {
+        if (!state.isChecked) {
+            checkAnswer();
+        } else {
+            nextStep();
+        }
+    }
+
+    function checkAnswer() {
+        if (state.selectedOption === null) return;
+        state.isChecked = true;
+
+        const mod = state.currentModule;
+        const q = mod.questions[state.currentQuestionIndex];
+        const isCorrect = state.selectedOption === q.correctIndex;
+
+        const buttons = document.querySelectorAll(".option-btn");
+        buttons.forEach((btn, i) => {
+            btn.disabled = true;
+            if (i === q.correctIndex) {
+                btn.classList.remove("selected");
+                btn.classList.add("correct");
+            } else if (i === state.selectedOption && !isCorrect) {
+                btn.classList.remove("selected");
+                btn.classList.add("wrong");
+            }
+        });
+
+        const bottomBar = document.getElementById("bottom-bar");
+        const feedbackContent = document.getElementById("feedback-content");
+        const feedbackTitle = document.getElementById("feedback-title");
+        const feedbackExplanation = document.getElementById("feedback-explanation");
+        const actionBtn = document.getElementById("btn-main-action");
+
+        feedbackContent.style.display = "block";
+        feedbackExplanation.textContent = q.explanation;
+
+        if (isCorrect) {
+            state.correctAnswersCount++;
+            bottomBar.classList.add("feedback-correct");
+            feedbackTitle.textContent = "✓ Верно! Отличная внимательность";
+            actionBtn.textContent = "Дальше";
+        } else {
+            state.hearts = Math.max(0, state.hearts - 1);
+            updateHeaderStats();
+            saveState();
+
+            bottomBar.classList.add("feedback-wrong");
+            feedbackTitle.textContent = "✕ Осторожно, это уловка!";
+            actionBtn.textContent = state.hearts === 0 ? "Завершить" : "Понятно";
+            actionBtn.classList.add("btn-danger");
+        }
+    }
+
+    function nextStep() {
+        const mod = state.currentModule;
+
+        if (state.hearts === 0) {
+            showResult(false);
+            return;
+        }
+
+        state.currentQuestionIndex++;
+        if (state.currentQuestionIndex < mod.questions.length) {
+            renderQuestion();
+        } else {
+            document.getElementById("progress-fill").style.width = "100%";
+            showResult(true);
+        }
+    }
+
+    function showResult(isSuccess) {
+        document.getElementById("lesson-screen").style.display = "none";
+        document.getElementById("bottom-bar").style.display = "none";
+        document.getElementById("result-screen").style.display = "block";
+
+        const mod = state.currentModule;
+        const emojiEl = document.getElementById("res-emoji");
+        const titleEl = document.getElementById("res-title");
+        const subEl = document.getElementById("res-subtitle");
+        const cardsEl = document.getElementById("res-cards");
+
+        if (isSuccess) {
+            const earnedXp = mod.xpReward;
+            state.xp += earnedXp;
+            if (!state.completedModules.includes(mod.id)) {
+                state.completedModules.push(mod.id);
+            }
+            saveState();
+            updateHeaderStats();
+
+            const accuracy = Math.round((state.correctAnswersCount / mod.questions.length) * 100);
+            emojiEl.textContent = mod.isExam ? "🎓" : "🏆";
+            titleEl.textContent = mod.isExam ? "Экзамен успешно сдан!" : "Модуль пройден!";
+            titleEl.className = "result-title";
+            subEl.textContent = `Ты успешно завершил тему «${mod.title}» и научился распознавать фишинг.`;
+            cardsEl.style.display = "flex";
+            document.getElementById("res-xp").textContent = `+${earnedXp} XP`;
+            document.getElementById("res-acc").textContent = `${accuracy}%`;
+        } else {
+            emojiEl.textContent = "💔";
+            titleEl.textContent = "Закончились жизни";
+            titleEl.className = "result-title fail";
+            subEl.textContent = "Мошенникам удалось тебя запутать. Не расстраивайся — жизни восстановятся, и ты сможешь пройти урок заново!";
+            cardsEl.style.display = "none";
+        }
+    }
+
+    document.addEventListener("keydown", (e) => {
+        if (document.getElementById("lesson-screen").style.display !== "block") return;
+        if (["1", "2", "3"].includes(e.key) && !state.isChecked) {
+            const idx = parseInt(e.key, 10) - 1;
+            selectOption(idx);
+        } else if (e.key === "Enter") {
+            const btn = document.getElementById("btn-main-action");
+            if (!btn.disabled) {
+                handleMainAction();
+            }
+        }
+    });
+
+    updateHeaderStats();
+    renderMap();
+</script>
+
+</body>
+</html>
